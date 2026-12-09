@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe JSearchAdapter do
+  include ActiveSupport::Testing::TimeHelpers
+
   subject(:adapter) { described_class.new(api_key: "test-key") }
 
   def jsearch_body(jobs)
@@ -36,7 +38,10 @@ RSpec.describe JSearchAdapter do
       ]),
     )
 
-    results = adapter.search(keyword: "ruby", location: "Sydney", remote: true, job_type: "full-time", count: 10)
+    # Frozen before the 1 Dec expiry, so "not yet expired" holds whatever today's date is.
+    results = travel_to(Time.zone.parse("2026-10-15T00:00:00Z")) do
+      adapter.search(keyword: "ruby", location: "Sydney", remote: true, job_type: "full-time", count: 10)
+    end
 
     expect(results.size).to eq(1)
     job = results.first
