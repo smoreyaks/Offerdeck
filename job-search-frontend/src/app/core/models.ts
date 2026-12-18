@@ -96,9 +96,10 @@ export type ManualJoeStatus = 1 | 2;
 // for its job (the backend writes that to the job listing).
 export type TrackingChanges = Partial<TrackingEntry> & { joe_status?: ManualJoeStatus };
 
+// The signed-in account's settings. The PDF folder isn't one of them: the
+// server sets it, one folder per account.
 export interface AppConfig {
   id: number;
-  local_app_data: string;
   delimiter: string;
   compare_prompt: string | null;
 }
@@ -121,4 +122,35 @@ export interface RefreshListingsResponse {
 export interface SaveApplicationResponse {
   comparison: ComparisonResult;
   tracking: TrackingEntry;
+}
+
+// Admin page (Login plan: single admin page).
+export interface Invite {
+  id: number;
+  note: string | null;
+  expires_at: string;
+  used_at: string | null;
+  used_by_user_id: number | null;
+  created_at: string;
+  status: 'open' | 'used' | 'expired';
+}
+
+export interface AdminUser {
+  id: number;
+  email_address: string;
+  admin: boolean;
+  failed_login_attempts: number;
+  locked_at: string | null;
+  locked: boolean;
+  created_at: string;
+}
+
+export interface SignInEvent {
+  id: number;
+  user_id: number | null;
+  email_address: string;
+  outcome: 'success' | 'failure' | 'locked';
+  ip_address: string | null;
+  user_agent: string | null;
+  created_at: string;
 }

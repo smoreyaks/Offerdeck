@@ -15,7 +15,6 @@ export class ConfigModal implements OnInit {
   private notifications = inject(NotificationService);
   readonly closed = output<void>();
 
-  localAppData = '';
   delimiter = '';
   comparePrompt = '';
 
@@ -27,14 +26,13 @@ export class ConfigModal implements OnInit {
   ngOnInit(): void {
     const config = this.store.config();
     if (config) {
-      this.localAppData = config.local_app_data;
       this.delimiter = config.delimiter;
       this.comparePrompt = config.compare_prompt ?? '';
     }
   }
 
   private draft(): ConfigDraft {
-    return { local_app_data: this.localAppData, delimiter: this.delimiter, compare_prompt: this.comparePrompt };
+    return { delimiter: this.delimiter, compare_prompt: this.comparePrompt };
   }
 
   // True when a field differs from the saved config; Save is disabled otherwise.

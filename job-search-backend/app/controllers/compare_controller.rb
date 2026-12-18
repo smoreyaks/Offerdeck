@@ -3,7 +3,7 @@ class CompareController < ApplicationController
 
   # POST /compare  { resume_text:, job_listing: {...} }
   def create
-    result = Container.compare_resume_to_job.call(
+    result = Container.compare_resume_to_job(user_id: current_user.id).call(
       resume_text: params[:resume_text],
       job_listing: job_listing_params
     )

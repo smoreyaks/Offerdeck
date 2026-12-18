@@ -1,30 +1,37 @@
 require "fileutils"
 
-# Implements FileStoragePort by writing to a real folder on disk (localAppData).
-# Returns the file_path stored in the database, which is relative to the
-# directory (just the file name) per the PRD.
+# Implements FileStoragePort by writing to a real folder on disk. Each account
+# gets its own subfolder, user_<id>, under a root the server sets
+# (FILE_STORAGE_ROOT); no user can choose where files go. Returns the
+# file_path stored in the database, which is just the file name.
 class LocalDiskStorageAdapter
   include FileStoragePort
 
-  def store(file_name:, bytes:, directory:)
-    dir = File.expand_path(directory)
-    FileUtils.mkdir_p(dir)
-    file_name = File.basename(file_name)
-    File.binwrite(File.join(dir, file_name), bytes)
-    file_name
-  rescue SystemCallError => e
-    # A bad localAppData path is a config problem the user can fix in the
-    # Config modal, so surface it as a validation failure, not a 500.
-    raise Errors::ValidationFailed,
-          "Can't save to localAppData folder #{dir} (#{e.class.name.demodulize}). Check the path in Config."
+  DEFAULT_ROOT = "~/.local/share/job-search-dashboard".freeze
+
+  def self.root = File.expand_path(ENV.fetch("FILE_STORAGE_ROOT", DEFAULT_ROOT))
+
+  def initialize(user_id:, root: self.class.root)
+    @directory = File.join(File.expand_path(root), "user_#{Integer(user_id)}")
   end
 
-  def read(file_path:, directory:)
-    dir = File.expand_path(directory)
+  attr_reader :directory
+
+  def store(file_name:, bytes:)
+    FileUtils.mkdir_p(@directory)
+    file_name = File.basename(file_name)
+    File.binwrite(File.join(@directory, file_name), bytes)
+    file_name
+  rescue SystemCallError => e
+    raise Errors::ValidationFailed,
+          "Can't save to the file storage folder (#{e.class.name.demodulize}). Check FILE_STORAGE_ROOT on the server."
+  end
+
+  def read(file_path:)
     # file_path is only ever a bare file name; basename keeps a bad row from
-    # reading outside localAppData.
-    path = File.join(dir, File.basename(file_path.to_s))
-    raise Errors::NotFound, "The PDF #{File.basename(path)} is no longer in #{dir}." unless File.file?(path)
+    # reading outside the account's folder.
+    path = File.join(@directory, File.basename(file_path.to_s))
+    raise Errors::NotFound, "The PDF #{File.basename(path)} is no longer in storage." unless File.file?(path)
 
     File.binread(path)
   end

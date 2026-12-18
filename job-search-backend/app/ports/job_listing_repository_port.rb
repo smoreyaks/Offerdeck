@@ -4,6 +4,12 @@ module JobListingRepositoryPort
     raise NotImplementedError, "#{self.class}#all not implemented"
   end
 
+  # Returns the listing with this id. Raises Errors::NotFound if none (or if
+  # it belongs to another account).
+  def find(id)
+    raise NotImplementedError, "#{self.class}#find not implemented"
+  end
+
   # Saves an array of job listing attribute hashes in one transaction.
   # Returns the saved entities.
   def save_all(listings)

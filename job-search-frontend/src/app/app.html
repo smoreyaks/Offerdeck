@@ -4,17 +4,21 @@
 
 <nav class="topnav">
   <span class="brand">Offerdeck</span>
-  <a routerLink="/search" routerLinkActive="active">Search</a>
-  <a routerLink="/edit" routerLinkActive="active">Edit</a>
-  <a routerLink="/tracking" routerLinkActive="active">Tracking</a>
-  <button type="button" class="settings" (click)="showConfig.set(true)" aria-label="Settings">⚙</button>
+  @if (auth.user(); as user) {
+    <a routerLink="/search" routerLinkActive="active">Search</a>
+    <a routerLink="/edit" routerLinkActive="active">Edit</a>
+    <a routerLink="/tracking" routerLinkActive="active">Tracking</a>
+    <span class="account" [title]="user.email_address">{{ user.email_address }}</span>
+    <button type="button" class="sign-out" (click)="signOut()">Sign out</button>
+    <button type="button" class="settings" (click)="showConfig.set(true)" aria-label="Settings">⚙</button>
+  }
 </nav>
 
 <main class="content">
   <router-outlet />
 </main>
 
-@if (showConfig()) {
+@if (showConfig() && auth.isSignedIn()) {
   <app-config-modal (closed)="showConfig.set(false)" />
 }
 

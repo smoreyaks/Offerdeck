@@ -1,14 +1,25 @@
 # ActiveRecord-backed implementation of JobListingRepositoryPort.
 # Maps between the JobListing AR model and the Domain::JobListing entity.
 # Core code only ever sees entities; ActiveRecord stays behind this adapter.
+#
+# Scoped to one account: every read filters by user_id and every insert stamps
+# it, so a listing that belongs to someone else behaves as if it doesn't exist.
 class JobListingDatabaseAdapter
   include JobListingRepositoryPort
+
+  def initialize(user_id:)
+    @user_id = user_id
+  end
 
   # All non-archived listings, newest first. id breaks ties because a bulk
   # save_all gives every row the same date_saved (Postgres CURRENT_TIMESTAMP is
   # the transaction-start time), so date_saved alone is not a stable order.
   def all
-    JobListing.not_archived.order(date_saved: :desc, id: :desc).map { |record| to_entity(record) }
+    scope.not_archived.order(date_saved: :desc, id: :desc).map { |record| to_entity(record) }
+  end
+
+  def find(id)
+    to_entity(find_record(id))
   end
 
   # Persists an array of Domain::JobListing entities in one transaction.
@@ -16,7 +27,7 @@ class JobListingDatabaseAdapter
   def save_all(listings)
     records = ActiveRecord::Base.transaction do
       # reload picks up DB-computed defaults (date_saved) omitted from the insert
-      listings.map { |entity| JobListing.create!(to_attributes(entity)).reload }
+      listings.map { |entity| scope.create!(to_attributes(entity)).reload }
     end
     records.map { |record| to_entity(record) }
   end
@@ -25,7 +36,7 @@ class JobListingDatabaseAdapter
   # to fuzzy-match against. Matching logic (Levenshtein on company/job_title,
   # the ±3-day date window, etc.) lives in core, so this stays a dumb row source.
   def find_candidates(_listing)
-    JobListing.not_archived.map { |record| to_entity(record) }
+    scope.not_archived.map { |record| to_entity(record) }
   end
 
   # Updates existing rows from refreshed listings (never inserts). The refresh
@@ -34,7 +45,7 @@ class JobListingDatabaseAdapter
   def refresh_all(listings)
     ActiveRecord::Base.transaction do
       listings.filter_map do |entity|
-        record = JobListing.find_by(id: entity.id)
+        record = scope.find_by(id: entity.id)
         next if record.nil?
 
         record.update!(to_attributes(entity).except(:date_saved, :archived_at))
@@ -44,7 +55,7 @@ class JobListingDatabaseAdapter
   end
 
   def set_joe_status(id:, joe_status:)
-    record = JobListing.find(id)
+    record = find_record(id)
     record.update!(joe_status: joe_status)
     to_entity(record)
   end
@@ -52,6 +63,12 @@ class JobListingDatabaseAdapter
   private
 
   MEMBERS = Domain::JobListing.members.freeze
+
+  def scope = JobListing.where(user_id: @user_id)
+
+  def find_record(id)
+    scope.find_by(id: id) || raise(Errors::NotFound, "job listing #{id} not found")
+  end
 
   # AR record -> Domain::JobListing. slice guards against future extra columns.
   def to_entity(record)

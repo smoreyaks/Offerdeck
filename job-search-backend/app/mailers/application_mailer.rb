@@ -1,4 +1,4 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: "from@example.com"
+  default from: -> { ENV.fetch("MAIL_FROM", "Offerdeck <no-reply@offerdeck.invalid>") }
   layout "mailer"
 end

@@ -4,10 +4,14 @@ module UseCases
   # delimited reply into a score + analysis. Returns a Domain::ComparisonResult
   # (unpersisted; Save All is what writes it).
   class CompareResumeToJob
-    def initialize(analyzer:, config:,
+    include Metered
+
+    def initialize(analyzer:, config:, usage_meter: nil, limits: nil,
                    prompt_builder: Domain::ComparePromptBuilder.new,
                    parser: Domain::DelimitedResponseParser.new)
       @analyzer = analyzer
+      @usage_meter = usage_meter
+      @limits = limits
       @config = config
       @prompt_builder = prompt_builder
       @parser = parser
@@ -15,6 +19,8 @@ module UseCases
 
     def call(resume_text:, job_listing:)
       raise Errors::ValidationFailed, "resume text is required" if resume_text.to_s.strip.empty?
+
+      meter!("compare")
 
       config = @config.current
       start_marker = config.delimiter

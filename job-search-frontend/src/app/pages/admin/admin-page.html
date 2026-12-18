@@ -1,0 +1,96 @@
+<h1>Admin</h1>
+
+@if (loading()) {
+  <p class="dim">Loading…</p>
+} @else {
+  <section>
+    <h2>Invites</h2>
+    <p class="dim">Each link signs up one account and expires after 2 weeks if unused. Send it by hand.</p>
+
+    <form class="create" (ngSubmit)="createInvite()">
+      <input type="text" name="note" [(ngModel)]="note" maxlength="200" placeholder="Who it's for (optional)" />
+      <button type="submit" [disabled]="creating()">{{ creating() ? 'Creating…' : 'Create invite' }}</button>
+    </form>
+
+    @if (newInviteUrl(); as url) {
+      <div class="new-link">
+        <p><strong>Copy this link now.</strong> It's shown only once: only a fingerprint of it is stored.</p>
+        <div class="link-row">
+          <input type="text" [value]="url" readonly (focus)="$any($event.target).select()" aria-label="Invite link" />
+          <button type="button" (click)="copyInviteUrl()">{{ copied() ? 'Copied' : 'Copy' }}</button>
+        </div>
+      </div>
+    }
+
+    <table>
+      <thead>
+        <tr><th>For</th><th>Created</th><th>Expires</th><th>Status</th><th>Used by</th></tr>
+      </thead>
+      <tbody>
+        @for (invite of invites(); track invite.id) {
+          <tr>
+            <td>{{ invite.note || '—' }}</td>
+            <td>{{ invite.created_at | date: 'd MMM y' }}</td>
+            <td>{{ invite.expires_at | date: 'd MMM y' }}</td>
+            <td><span class="status" [class]="invite.status">{{ invite.status }}</span></td>
+            <td>{{ usedBy(invite) }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="dim">No invites yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Accounts</h2>
+    <table>
+      <thead>
+        <tr><th>Email</th><th>Joined</th><th>Failed sign-ins</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr>
+            <td>{{ user.email_address }} @if (user.admin) { <span class="tag">admin</span> }</td>
+            <td>{{ user.created_at | date: 'd MMM y' }}</td>
+            <td>{{ user.failed_login_attempts }}</td>
+            <td>
+              @if (user.locked) {
+                <span class="status expired">locked {{ user.locked_at | date: 'd MMM, HH:mm' }}</span>
+              } @else {
+                <span class="status open">active</span>
+              }
+            </td>
+            <td>
+              @if (user.locked) {
+                <button type="button" (click)="unlock(user)">Unlock</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Sign-in log</h2>
+    <p class="dim">The latest 100 attempts, newest first.</p>
+    <table>
+      <thead>
+        <tr><th>When</th><th>Email</th><th>Result</th><th>IP address</th></tr>
+      </thead>
+      <tbody>
+        @for (event of events(); track event.id) {
+          <tr>
+            <td>{{ event.created_at | date: 'd MMM, HH:mm:ss' }}</td>
+            <td>{{ event.email_address }}</td>
+            <td><span class="status" [class]="event.outcome">{{ event.outcome }}</span></td>
+            <td>{{ event.ip_address }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="dim">No sign-ins yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

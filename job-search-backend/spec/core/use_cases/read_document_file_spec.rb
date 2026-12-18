@@ -1,14 +1,13 @@
 require "rails_helper"
 
 RSpec.describe UseCases::ReadDocumentFile do
-  subject(:use_case) { described_class.new(documents: documents, file_storage: storage, config: config) }
+  subject(:use_case) { described_class.new(documents: documents, file_storage: storage) }
 
   let(:documents) { Fakes::ResumeRepository.new }
   let(:storage) { Fakes::FileStorage.new }
-  let(:config) { Fakes::ConfigRepository.new(local_app_data: "/data/resumes") }
 
-  it "returns the stored PDF for a document, read from localAppData" do
-    storage.store(file_name: "cv.pdf", bytes: "%PDF-1.7 cv", directory: "/data/resumes")
+  it "returns the stored PDF for a document" do
+    storage.store(file_name: "cv.pdf", bytes: "%PDF-1.7 cv")
     resume = documents.create(file_name: "My CV.pdf", file_path: "cv.pdf", version_note: "v1")
 
     expect(use_case.call(id: resume.id)).to eq(file_name: "My CV.pdf", bytes: "%PDF-1.7 cv")

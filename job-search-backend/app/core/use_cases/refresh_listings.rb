@@ -17,15 +17,21 @@ module UseCases
   # jobs_api_expiry_source instead, 1 request each. Each listing is checked
   # through the API it came from.
   class RefreshListings
-    def initialize(repository:, expiry_source:, jobs_api_expiry_source: nil, clock: -> { Time.current })
+    include Metered
+
+    def initialize(repository:, expiry_source:, jobs_api_expiry_source: nil, clock: -> { Time.current },
+                   usage_meter: nil, limits: nil)
       @repository = repository
       @expiry_source = expiry_source
       @jobs_api_expiry_source = jobs_api_expiry_source
       @clock = clock
+      @usage_meter = usage_meter
+      @limits = limits
     end
 
     # Returns { listings: all saved listings after the refresh, checked: count asked about }.
     def call
+      meter!("refresh")
       listings = @repository.all
       now = @clock.call
 

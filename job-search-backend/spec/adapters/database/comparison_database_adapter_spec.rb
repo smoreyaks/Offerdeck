@@ -1,14 +1,14 @@
 require "rails_helper"
 
 RSpec.describe ComparisonDatabaseAdapter do
-  subject(:adapter) { described_class.new }
+  subject(:adapter) { described_class.new(user_id: test_user.id) }
 
   let(:resume) do
-    ResumeDatabaseAdapter.new.create(file_name: "cv.pdf", file_path: "/x/cv.pdf", version_note: "v1")
+    ResumeDatabaseAdapter.new(user_id: test_user.id).create(file_name: "cv.pdf", file_path: "/x/cv.pdf", version_note: "v1")
   end
 
   let(:job) do
-    JobListingDatabaseAdapter.new.save_all([
+    JobListingDatabaseAdapter.new(user_id: test_user.id).save_all([
       Domain::JobListing.new(board_source: "seek", company: "Acme", job_title: "Dev",
                              job_posted_date: Date.new(2026, 10, 1), employment_type: "full-time",
                              job_description: "d", url: "https://seek.com/1")

@@ -1,0 +1,31 @@
+<form class="panel" (ngSubmit)="submit()">
+  <h1>Create your account</h1>
+
+  @if (token) {
+    <p class="lead">This invite link works once. Choose the email and password you'll sign in with.</p>
+
+    <label>
+      Email
+      <input type="email" name="email" [(ngModel)]="emailAddress" autocomplete="username" required autofocus />
+    </label>
+
+    <label>
+      Password
+      <input type="password" name="password" [(ngModel)]="password" autocomplete="new-password" required />
+      <small>At least {{ minLength }} characters.</small>
+    </label>
+
+    <label>
+      Confirm password
+      <input type="password" name="confirmation" [(ngModel)]="confirmation" autocomplete="new-password" required />
+    </label>
+
+    <button type="submit" class="submit" [disabled]="busy() || !emailAddress || !password || !confirmation">
+      {{ busy() ? 'Creating account…' : 'Create account' }}
+    </button>
+  } @else {
+    <p class="note warn">This page needs an invite link. Ask the admin for one, then open the link they send you.</p>
+  }
+
+  <p class="links"><a routerLink="/login">Already have an account? Sign in</a></p>
+</form>

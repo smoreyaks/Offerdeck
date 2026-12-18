@@ -4,7 +4,7 @@ class JobsController < ApplicationController
   # GET /jobs/search  (source: "jsearch" or "jobs_api", default jsearch;
   # country: "au" or "us", default au)
   def search
-    results = Container.search_jobs.call(
+    results = Container.search_jobs(user_id: current_user.id).call(
       source: params[:source].presence || UseCases::SearchJobs::DEFAULT_SOURCE,
       country: params[:country].presence || UseCases::SearchJobs::DEFAULT_COUNTRY,
       keyword: params[:keyword],
@@ -19,7 +19,7 @@ class JobsController < ApplicationController
   # POST /jobs/saveAll
   def save_all
     listings = listing_params.map { |attrs| build_listing(attrs) }
-    result = Container.save_job_listings.call(listings: listings)
+    result = Container.save_job_listings(user_id: current_user.id).call(listings: listings)
 
     render json: {
       saved: result[:saved].map(&:to_h),
@@ -31,13 +31,13 @@ class JobsController < ApplicationController
 
   # GET /jobs/savedList
   def saved_list
-    render_collection(Container.list_job_listings.call)
+    render_collection(Container.list_job_listings(user_id: current_user.id).call)
   end
 
   # POST /jobs/refreshListings  (Tracking page refresh button; 1 request per listing checked,
   # through the API each listing came from)
   def refresh_listings
-    result = Container.refresh_listings.call
+    result = Container.refresh_listings(user_id: current_user.id).call
     render json: { listings: result[:listings].map(&:to_h), checked: result[:checked] }
   end
 

@@ -5,6 +5,23 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Sign-in and sessions (Login plan). Every other route needs a session.
+  get    "session",   to: "sessions#show"
+  post   "session",   to: "sessions#create"
+  delete "session",   to: "sessions#destroy"
+  post   "signup",    to: "signups#create"
+  post   "passwords", to: "passwords#create"
+  patch  "passwords", to: "passwords#update"
+
+  # The hidden admin page (admin flag only; anyone else gets a 404)
+  namespace :admin do
+    get   "invites",         to: "invites#index"
+    post  "invites",         to: "invites#create"
+    get   "users",           to: "users#index"
+    patch "users/:id/unlock", to: "users#unlock"
+    get   "sign_in_events",  to: "sign_in_events#index"
+  end
+
   # Search page
   get  "jobs/search",          to: "jobs#search"
   post "jobs/saveAll",         to: "jobs#save_all"

@@ -1,32 +1,38 @@
 # ActiveRecord-backed implementation of ConfigRepositoryPort.
-# Maps between the Config AR model (single-row table config) and the
-# Domain::AppConfig entity.
+# Maps between the Config AR model (table config, one row per account) and the
+# Domain::AppConfig entity. An account's row is created with the column
+# defaults the first time it's read.
 class ConfigDatabaseAdapter
   include ConfigRepositoryPort
 
-  # The single config row.
-  def current
-    record = Config.first
-    raise ActiveRecord::RecordNotFound, "config row not seeded" if record.nil?
+  def initialize(user_id:)
+    @user_id = user_id
+  end
 
+  def current
     to_entity(record)
   end
 
   # Updates any subset of config fields and returns the updated entity.
-  # Accepts local_app_data:, delimiter:, compare_prompt:
+  # Accepts delimiter:, compare_prompt:
   def update(**fields)
-    record = Config.first
-    raise ActiveRecord::RecordNotFound, "config row not seeded" if record.nil?
-
-    record.update!(fields)
-    to_entity(record)
+    row = record
+    row.update!(fields)
+    to_entity(row)
   end
 
   private
 
   MEMBERS = Domain::AppConfig.members.freeze
 
-  def to_entity(record)
-    Domain::AppConfig.new(**record.attributes.symbolize_keys.slice(*MEMBERS))
+  # create_or_find_by! leans on the unique index on user_id, so two first
+  # requests at once can't create two rows.
+  def record
+    Config.find_by(user_id: @user_id) ||
+      Config.create_or_find_by!(user_id: @user_id) { |row| row.compare_prompt = Domain::AppConfig::DEFAULT_COMPARE_PROMPT }
+  end
+
+  def to_entity(row)
+    Domain::AppConfig.new(**row.attributes.symbolize_keys.slice(*MEMBERS))
   end
 end

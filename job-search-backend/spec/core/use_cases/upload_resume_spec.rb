@@ -1,20 +1,19 @@
 require "rails_helper"
 
 RSpec.describe UseCases::UploadResume do
-  subject(:use_case) { described_class.new(resumes: resumes, file_storage: storage, config: config) }
+  subject(:use_case) { described_class.new(resumes: resumes, file_storage: storage) }
 
   let(:resumes) { Fakes::ResumeRepository.new }
   let(:storage) { Fakes::FileStorage.new }
-  let(:config)  { Fakes::ConfigRepository.new(local_app_data: "/data/resumes") }
 
-  it "validates PDF, stores the bytes under localAppData, and records the row" do
+  it "validates PDF, stores the bytes in the account's folder, and records the row" do
     resume = use_case.call(file_name: "cv.pdf", bytes: "%PDF-1.7 ...",
                            version_note: "tailored for Mable", extracted_text: "plain text")
 
     expect(resume).to be_a(Domain::Resume)
     expect(resume.extracted_text).to eq("plain text")
     expect(resume.file_path).to eq("cv.pdf")
-    expect(storage.stored.first).to include(file_name: "cv.pdf", directory: "/data/resumes")
+    expect(storage.stored.first).to include(file_name: "cv.pdf")
     expect(resumes.rows.size).to eq(1)
   end
 

@@ -1,0 +1,24 @@
+<form class="panel" (ngSubmit)="submit()">
+  <h1>Sign in</h1>
+  <p class="lead">Offerdeck is invite-only. Ask the admin for an invite link if you don't have an account.</p>
+
+  @if (note) {
+    <p class="note">{{ note }}</p>
+  }
+
+  <label>
+    Email
+    <input type="email" name="email" [(ngModel)]="emailAddress" autocomplete="username" required autofocus />
+  </label>
+
+  <label>
+    Password
+    <input type="password" name="password" [(ngModel)]="password" autocomplete="current-password" required />
+  </label>
+
+  <button type="submit" class="submit" [disabled]="busy() || !emailAddress || !password">
+    {{ busy() ? 'Signing in…' : 'Sign in' }}
+  </button>
+
+  <p class="links"><a routerLink="/forgot-password">Forgot your password?</a></p>
+</form>

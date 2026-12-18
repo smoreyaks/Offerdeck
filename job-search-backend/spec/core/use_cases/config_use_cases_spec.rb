@@ -1,14 +1,14 @@
 require "rails_helper"
 
 RSpec.describe "Config use cases" do
-  let(:repository) { Fakes::ConfigRepository.new(local_app_data: "/localAppData/resume") }
+  let(:repository) { Fakes::ConfigRepository.new(compare_prompt: "Score honestly.") }
 
   describe UseCases::GetConfig do
-    it "returns the single config row" do
+    it "returns the account's config row" do
       cfg = described_class.new(repository: repository).call
 
       expect(cfg).to be_a(Domain::AppConfig)
-      expect(cfg.local_app_data).to eq("/localAppData/resume")
+      expect(cfg.compare_prompt).to eq("Score honestly.")
     end
   end
 
@@ -16,9 +16,8 @@ RSpec.describe "Config use cases" do
     subject(:use_case) { described_class.new(repository: repository) }
 
     it "updates the given config fields together" do
-      cfg = use_case.call(local_app_data: "/new/path", delimiter: "@@@d@@@", compare_prompt: "score it")
+      cfg = use_case.call(delimiter: "@@@d@@@", compare_prompt: "score it")
 
-      expect(cfg.local_app_data).to eq("/new/path")
       expect(cfg.delimiter).to eq("@@@d@@@")
       expect(cfg.compare_prompt).to eq("score it")
     end
@@ -29,12 +28,16 @@ RSpec.describe "Config use cases" do
       expect(cfg.compare_prompt).to eq("x")
     end
 
-    it "rejects an empty update" do
-      expect { use_case.call(hacker: "nope") }.to raise_error(Errors::ValidationFailed, /no config fields/)
+    it "won't change the storage folder, which only the server sets" do
+      expect { use_case.call(local_app_data: "/etc") }.to raise_error(Errors::ValidationFailed, /no config fields/)
     end
 
-    it "rejects a blank local_app_data" do
-      expect { use_case.call(local_app_data: "   ") }.to raise_error(Errors::ValidationFailed, /local_app_data/)
+    it "rejects an empty update" do
+      expect { use_case.call }.to raise_error(Errors::ValidationFailed)
+    end
+
+    it "rejects a blank delimiter" do
+      expect { use_case.call(delimiter: "   ") }.to raise_error(Errors::ValidationFailed, /delimiter/)
     end
   end
 end

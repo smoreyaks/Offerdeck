@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe CoverLetterDatabaseAdapter do
-  subject(:adapter) { described_class.new }
+  subject(:adapter) { described_class.new(user_id: test_user.id) }
 
   it "honors the CoverLetterRepositoryPort contract" do
     expect(adapter).to be_a(CoverLetterRepositoryPort)

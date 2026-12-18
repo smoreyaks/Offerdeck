@@ -50,11 +50,17 @@ module JobSearchDashboard
       #{config.root}/app/adapters/job_boards
       #{config.root}/app/adapters/ai
       #{config.root}/app/adapters/files
+      #{config.root}/app/adapters/mail
     ]
 
     # Only loads a smaller set of middleware suitable for API only apps.
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # API mode leaves out cookie support. The login keeps its session in a
+    # signed, HTTP-only cookie (Login plan step 1), so add the middleware back.
+    # No session store is added: the cookie holds only the session row's id.
+    config.middleware.use ActionDispatch::Cookies
   end
 end

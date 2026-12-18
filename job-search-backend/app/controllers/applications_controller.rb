@@ -2,7 +2,7 @@ class ApplicationsController < ApplicationController
   # POST /applications/save
   # Writes the comparison and tracking rows in one transaction (Save All).
   def create
-    result = Container.save_application.call(
+    result = Container.save_application(user_id: current_user.id).call(
       resume_id: params.require(:resume_id),
       job_listing_id: params.require(:job_listing_id),
       cover_letter_id: params.require(:cover_letter_id),

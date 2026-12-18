@@ -1,19 +1,19 @@
 require "rails_helper"
 
 RSpec.describe TrackingDatabaseAdapter do
-  subject(:adapter) { described_class.new }
+  subject(:adapter) { described_class.new(user_id: test_user.id) }
 
   let(:job) do
-    JobListingDatabaseAdapter.new.save_all([
+    JobListingDatabaseAdapter.new(user_id: test_user.id).save_all([
       Domain::JobListing.new(board_source: "seek", company: "Acme", job_title: "Dev",
                              job_posted_date: Date.new(2026, 10, 1), employment_type: "full-time",
                              job_description: "d", url: "https://seek.com/1")
     ]).first
   end
-  let(:resume) { ResumeDatabaseAdapter.new.create(file_name: "cv.pdf", file_path: "/x/cv.pdf", version_note: "v1") }
-  let(:cover)  { CoverLetterDatabaseAdapter.new.create(file_name: "cl.pdf", file_path: "/x/cl.pdf", version_note: "v1") }
+  let(:resume) { ResumeDatabaseAdapter.new(user_id: test_user.id).create(file_name: "cv.pdf", file_path: "/x/cv.pdf", version_note: "v1") }
+  let(:cover)  { CoverLetterDatabaseAdapter.new(user_id: test_user.id).create(file_name: "cl.pdf", file_path: "/x/cl.pdf", version_note: "v1") }
   let(:comparison) do
-    ComparisonDatabaseAdapter.new.create(resume_id: resume.id, job_listing_id: job.id,
+    ComparisonDatabaseAdapter.new(user_id: test_user.id).create(resume_id: resume.id, job_listing_id: job.id,
                                          match_score: 80, resume_suggestions: "ok")
   end
 

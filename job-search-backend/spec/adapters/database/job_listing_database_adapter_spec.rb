@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe JobListingDatabaseAdapter do
-  subject(:adapter) { described_class.new }
+  subject(:adapter) { described_class.new(user_id: test_user.id) }
 
   def build_listing(**overrides)
     defaults = {

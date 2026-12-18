@@ -4,11 +4,11 @@ import { ConfigApi } from '../api/config-api';
 import { AppConfig } from '../models';
 
 // The editable config fields, as the Config modal holds them while you type.
-export type ConfigDraft = Pick<AppConfig, 'local_app_data' | 'delimiter' | 'compare_prompt'>;
+export type ConfigDraft = Pick<AppConfig, 'delimiter' | 'compare_prompt'>;
 
-const EDITABLE_FIELDS = ['local_app_data', 'delimiter', 'compare_prompt'] as const;
+const EDITABLE_FIELDS = ['delimiter', 'compare_prompt'] as const;
 
-// Holds the single config row, loaded once on app init. It's also the saved
+// Holds the signed-in account's config row, loaded once on app init. It's also the saved
 // snapshot: a save sends only the fields that differ from it, nothing at all
 // when none do, and the returned row replaces it.
 @Injectable({ providedIn: 'root' })

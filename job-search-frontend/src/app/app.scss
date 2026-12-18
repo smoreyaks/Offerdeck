@@ -34,8 +34,33 @@
     }
   }
 
-  .settings {
+  .account {
     margin-left: auto;
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-dim);
+    text-transform: none;
+    letter-spacing: 0.04em;
+  }
+
+  .sign-out {
+    flex: none;
+    white-space: nowrap;
+    padding: 0.25rem 0.6rem;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+
+  .settings {
     background: transparent;
     border: 0;
     color: var(--text-dim);

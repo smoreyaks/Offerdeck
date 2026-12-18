@@ -1,0 +1,3 @@
+# Neon credentials and link written by `neon init`. Never commit these.
+/.env*
+/.neon

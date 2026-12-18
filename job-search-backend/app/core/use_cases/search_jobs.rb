@@ -3,6 +3,8 @@ module UseCases
   # (the Search page's API selector). Returns that port's job_listing-shaped
   # results unchanged.
   class SearchJobs
+    include Metered
+
     ALLOWED_COUNTS = [1, 10, 30, 50, 100].freeze
     JOB_TYPES = %w[full-time part-time casual contract].freeze
     DEFAULT_COUNT = 10
@@ -13,8 +15,12 @@ module UseCases
     DEFAULT_COUNTRY = "au".freeze
 
     # job_sources: Hash of source name => JobSourcePort, e.g. "jsearch", "jobs_api".
-    def initialize(job_sources:)
+    # usage_meter + limits: the account's daily search allowance (optional, so
+    # unit tests can leave it out).
+    def initialize(job_sources:, usage_meter: nil, limits: nil)
       @job_sources = job_sources
+      @usage_meter = usage_meter
+      @limits = limits
     end
 
     def call(keyword:, location: nil, remote: false, job_type: nil, count: DEFAULT_COUNT, source: DEFAULT_SOURCE,
@@ -35,6 +41,9 @@ module UseCases
       if job_source.nil?
         raise Errors::ValidationFailed, "invalid source: #{source} (expected #{@job_sources.keys.join(' or ')})"
       end
+
+      # Counted only once the input is valid, so a typo doesn't use one up.
+      meter!("search")
 
       job_source.search(
         keyword: keyword,
