@@ -1,0 +1,57 @@
+# See https://docs.docker.com/engine/reference/builder/#dockerignore-file for more about ignoring files.
+# The Docker build runs from the repo root (see job-search-backend/Dockerfile).
+
+# Neon link and credentials at the repo root.
+/.env*
+/.neon
+/.git/
+
+# Angular: installed and built inside the image, never copied in.
+/job-search-frontend/node_modules
+/job-search-frontend/dist
+/job-search-frontend/.angular
+/job-search-frontend/*.png
+
+# Ignore git directory.
+/job-search-backend/.git/
+/job-search-backend/.gitignore
+
+# Ignore bundler config.
+/job-search-backend/.bundle
+
+# Ignore all environment files.
+/job-search-backend/.env*
+
+# Ignore all default key files.
+/job-search-backend/config/master.key
+/job-search-backend/config/credentials/*.key
+
+# Ignore all logfiles and tempfiles.
+/job-search-backend/log/*
+/job-search-backend/tmp/*
+!/job-search-backend/log/.keep
+!/job-search-backend/tmp/.keep
+
+# Ignore pidfiles, but keep the directory.
+/job-search-backend/tmp/pids/*
+!/job-search-backend/tmp/pids/.keep
+
+# Ignore storage (uploaded files in development and any SQLite databases).
+/job-search-backend/storage/*
+!/job-search-backend/storage/.keep
+/job-search-backend/tmp/storage/*
+!/job-search-backend/tmp/storage/.keep
+
+# Ignore CI service files.
+/job-search-backend/.github
+
+# Ignore Kamal files.
+/job-search-backend/config/deploy*.yml
+/job-search-backend/.kamal
+
+# Ignore development files
+/job-search-backend/.devcontainer
+
+# Ignore Docker-related files
+/job-search-backend/.dockerignore
+/job-search-backend/Dockerfile*

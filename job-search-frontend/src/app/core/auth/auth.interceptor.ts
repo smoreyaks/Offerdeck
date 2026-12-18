@@ -8,7 +8,9 @@ const WRITE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
 // Every call to the Rails API:
 // - goes withCredentials, so the browser sends the HTTP-only session cookie
-//   (the API is on another port in development, another address in production);
+//   (in development the API is on another port; in production Rails serves the
+//   app and the API from one address, where apiBaseUrl is '' and every call
+//   matches);
 // - carries the session's CSRF token on writes (X-CSRF-Token). Angular's
 //   built-in XSRF support only covers same-origin calls, so it's added here;
 // - on a 401 while signed in, sends the user back to the login page. The 401s

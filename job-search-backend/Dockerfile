@@ -1,8 +1,10 @@
 # syntax=docker/dockerfile:1
 # check=error=true
 
-# This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
-# docker build -t job_search_dashboard .
+# This Dockerfile is designed for production, not development. It builds the
+# Angular app too, so Rails serves the app and the API from one address (PRD:
+# merge the two Render services). Build from the repo root, not this folder:
+# docker build -f job-search-backend/Dockerfile -t job_search_dashboard .
 # docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name job_search_dashboard job_search_dashboard
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
@@ -27,6 +29,14 @@ ENV RAILS_ENV="production" \
     BUNDLE_WITHOUT="development" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so"
 
+# Throw-away stage that compiles the Angular app into plain files
+FROM docker.io/library/node:24-slim AS frontend
+WORKDIR /frontend
+COPY job-search-frontend/package.json job-search-frontend/package-lock.json ./
+RUN npm ci
+COPY job-search-frontend/ ./
+RUN npx ng build --configuration production
+
 # Throw-away build stage to reduce size of final image
 FROM base AS build
 
@@ -36,8 +46,8 @@ RUN apt-get update -qq && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Install application gems
-COPY vendor/* ./vendor/
-COPY Gemfile Gemfile.lock ./
+COPY job-search-backend/vendor/* ./vendor/
+COPY job-search-backend/Gemfile job-search-backend/Gemfile.lock ./
 
 RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
@@ -45,7 +55,13 @@ RUN bundle install && \
     bundle exec bootsnap precompile -j 1 --gemfile
 
 # Copy application code
-COPY . .
+COPY job-search-backend/ ./
+
+# Add the Angular app: its files go in public/, which Rails serves. index.html
+# moves to frontend/ so FrontendController can serve it without public/'s
+# year-long cache.
+COPY --from=frontend /frontend/dist/job-search-dashboard-ui/browser/ ./public/
+RUN mkdir -p frontend && mv public/index.html frontend/index.html
 
 # Precompile bootsnap code for faster boot times.
 # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495

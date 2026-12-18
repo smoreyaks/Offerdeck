@@ -58,6 +58,10 @@ module JobSearchDashboard
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # The built Angular page Rails serves on browser page loads (FrontendController).
+    # Only present in the Docker image; see the Dockerfile.
+    config.x.frontend_index = config.root.join("frontend", "index.html")
+
     # API mode leaves out cookie support. The login keeps its session in a
     # signed, HTTP-only cookie (Login plan step 1), so add the middleware back.
     # No session store is added: the cookie holds only the session row's id.

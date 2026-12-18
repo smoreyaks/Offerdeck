@@ -32,3 +32,6 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+
+# Built Angular page, copied in by the Dockerfile only.
+/frontend/

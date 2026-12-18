@@ -5,6 +5,21 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Browser page loads get the Angular app (FrontendController), so refreshing
+  # on a page such as /tracking returns the app, not the API's JSON. Browsers
+  # put text/html first in a page load's Accept header; Angular's API calls
+  # never ask for it, and other clients rarely lead with it. Unknown addresses also get
+  # the app, which sends them on to the search page. The stored PDFs
+  # (…/:id/file) are left to the API: the Edit page's "Open full size" link
+  # opens them as a page load.
+  page_load = lambda do |req|
+    req.get? && req.headers["Accept"].to_s.start_with?("text/html") && !req.path.end_with?("/file")
+  end
+  constraints page_load do
+    root to: "frontend#show", as: :frontend_root
+    get "*path", to: "frontend#show", format: false
+  end
+
   # Sign-in and sessions (Login plan). Every other route needs a session.
   get    "session",   to: "sessions#show"
   post   "session",   to: "sessions#create"
