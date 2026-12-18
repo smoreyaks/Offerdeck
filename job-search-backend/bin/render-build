@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Render's Build Command for the backend service (native Ruby runtime, Root
+# Directory job-search-backend). Installs the gems and builds the Angular app
+# into this Rails app, so Rails serves the app and the API from one address
+# (PRD: merge the two Render services). The Dockerfile does the same for a
+# Docker deploy.
+set -o errexit -o nounset -o pipefail
+
+bundle install
+
+# Angular 22 needs Node 20.19+; set NODE_VERSION on Render if this fails.
+echo "Node $(node --version)"
+(cd ../job-search-frontend && npm ci && npx ng build --configuration production)
+
+# Its files go in public/, which Rails serves. index.html goes to frontend/ so
+# FrontendController can serve it without public/'s year-long cache.
+cp -R ../job-search-frontend/dist/job-search-dashboard-ui/browser/. public/
+mkdir -p frontend
+mv public/index.html frontend/index.html
