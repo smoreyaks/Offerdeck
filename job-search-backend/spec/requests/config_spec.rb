@@ -20,6 +20,22 @@ RSpec.describe "Config", type: :request do
       expect(response.parsed_body["compare_prompt"]).to eq(Domain::AppConfig::DEFAULT_COMPARE_PROMPT)
     end
 
+    # Production, 27 Dec 2026: db/seeds.rb makes the first row with an explicit
+    # id, which leaves the id counter behind. An account's first GET /config then
+    # tried to insert a row with an id already taken, and the 404 came from the
+    # lookup that follows a failed insert. It must create the row regardless.
+    it "creates the account's row even when the id counter is behind the table" do
+      connection = ActiveRecord::Base.connection
+      taken_id = connection.select_value("select nextval('config_id_seq')").to_i
+      connection.execute("select setval('config_id_seq', #{taken_id - 1}, #{taken_id > 1})")
+      Config.create!(id: taken_id, user_id: nil, delimiter: "@@@startdelim@@@")
+
+      get "/config"
+
+      expect(response).to have_http_status(:ok)
+      expect(Config.find_by(user_id: test_user.id)).to be_present
+    end
+
     it "never returns another account's config" do
       seed_config(user: create_user, compare_prompt: "someone else's prompt")
 

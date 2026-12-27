@@ -26,10 +26,24 @@ class ConfigDatabaseAdapter
   MEMBERS = Domain::AppConfig.members.freeze
 
   # create_or_find_by! leans on the unique index on user_id, so two first
-  # requests at once can't create two rows.
+  # requests at once can't create two rows. If the insert instead collides on
+  # the id (a table seeded with an explicit id leaves the id counter behind),
+  # its follow-up lookup finds nothing and raises RecordNotFound, which the
+  # controller shows as a 404. Each failed try moves the counter on, so trying
+  # again gets a free id.
   def record
-    Config.find_by(user_id: @user_id) ||
+    Config.find_by(user_id: @user_id) || create_record
+  end
+
+  def create_record
+    attempts = 0
+    begin
       Config.create_or_find_by!(user_id: @user_id) { |row| row.compare_prompt = Domain::AppConfig::DEFAULT_COMPARE_PROMPT }
+    rescue ActiveRecord::RecordNotFound
+      attempts += 1
+      retry if attempts < 3
+      raise
+    end
   end
 
   def to_entity(row)
