@@ -8,6 +8,10 @@
     <a routerLink="/search" routerLinkActive="active">Search</a>
     <a routerLink="/edit" routerLinkActive="active">Edit</a>
     <a routerLink="/tracking" routerLinkActive="active">Tracking</a>
+    <!-- Only rendered when the server's /session answer says this account is the admin; nobody else ever gets the link. -->
+    @if (user.admin) {
+      <a routerLink="/admin" routerLinkActive="active">Admin</a>
+    }
     <span class="account" [title]="user.email_address">{{ user.email_address }}</span>
     <button type="button" class="sign-out" (click)="signOut()">Sign out</button>
     <button type="button" class="settings" (click)="showConfig.set(true)" aria-label="Settings">⚙</button>

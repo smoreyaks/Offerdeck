@@ -43,7 +43,8 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/tracking/tracking-page').then((m) => m.TrackingPage),
   },
 
-  // The hidden admin page: no link to it anywhere in the app.
+  // The admin page. The navbar shows its link only when the server says the
+  // account is the admin; the guard and the API enforce it regardless.
   {
     path: 'admin',
     canActivate: [signedInGuard, adminGuard],
